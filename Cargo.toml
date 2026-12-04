@@ -18,7 +18,7 @@ default = []
 python = ["dep:pyo3"]
 
 [dependencies]
-pyo3 = { version = "0.22", features = ["extension-module", "abi3-py310"], optional = true }
+pyo3 = { version = "0.22", features = ["extension-module", "abi3-py310", "generate-import-lib"], optional = true }
 
 [dev-dependencies]
 criterion = "0.5"
