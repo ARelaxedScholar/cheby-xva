@@ -5,14 +5,34 @@ build-backend = "maturin"
 [project]
 name = "cheby-xva"
 version = "0.1.0"
-description = "Certified Chebyshev, Smolyak sparse-grid, and TT-Cross acceleration for XVA and counterparty credit exposure (EE, PFE, CES, CVA, Greeks, ISDA-SIMM MVA)."
+description = "Fast CPU-native XVA, CVA, DVA, FVA, MVA, and PFE acceleration using certified Chebyshev interpolation, Smolyak sparse grids, and oversampled TT-Cross with Dafny 4 formal proofs."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT OR Apache-2.0" }
+keywords = ["xva", "cva", "dva", "fva", "mva", "pfe", "quantitative-finance", "chebyshev", "smolyak", "tensor-train", "counterparty-credit-risk", "isda-simm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
 dependencies = []
 
 [project.urls]
+Homepage = "https://github.com/ARelaxedScholar/cheby-xva"
 Repository = "https://github.com/ARelaxedScholar/cheby-xva"
+Documentation = "https://docs.rs/cheby-xva"
+Issues = "https://github.com/ARelaxedScholar/cheby-xva/issues"
 
 [tool.maturin]
 features = ["python"]

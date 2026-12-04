@@ -27,3 +27,6 @@ proptest = "1.5"
 [[bench]]
 name = "baseline"
 harness = false
+
+[package.metadata.docs.rs]
+all-features = true
