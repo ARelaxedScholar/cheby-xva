@@ -310,7 +310,15 @@ module WeightedBounds {
   lemma AbsNonNegMul(w: real, d: real, e: real)
     requires w >= 0.0 && Abs(d) <= e
     ensures Abs(w * d) <= w * e
-  {}
+  {
+    if d >= 0.0 {
+      assert 0.0 <= d <= e;
+      assert 0.0 <= w * d <= w * e;
+    } else {
+      assert -e <= d < 0.0;
+      assert -(w * e) <= w * d <= 0.0;
+    }
+  }
 
   lemma {:opaque} MulSub(a: real, b: real, c: real)
     ensures a * b - a * c == a * (b - c)
@@ -373,9 +381,13 @@ module WeightedBounds {
     requires Abs(x - y) <= eps
     ensures Abs(p1 - p2) <= sw_next * eps
   {
-    assert p1 - p2 == (s1 - s2) + w * (x - y);
-    AbsNonNegMul(w, x - y, eps);
-    AbsTriangle(s1 - s2, w * (x - y));
+    var d := x - y;
+    var t := w * d;
+    assert p1 - p2 == (s1 - s2) + t;
+    AbsNonNegMul(w, d, eps);
+    AbsTriangle(s1 - s2, t);
+    assert Abs(p1 - p2) == Abs((s1 - s2) + t);
+    assert Abs(p1 - p2) <= Abs(s1 - s2) + Abs(t);
     assert sw_next * eps == sw * eps + w * eps;
   }
 
@@ -390,6 +402,7 @@ module WeightedBounds {
       UnfoldWeightedSumZero(w, x);
       UnfoldWeightedSumZero(w, y);
       UnfoldSumPrefixZero(w);
+      assert 0.0 * eps == 0.0;
     } else {
       WeightedSumDiffBoundPrefix(w, x, y, eps, k - 1);
       UnfoldWeightedSum(w, x, k);
@@ -451,9 +464,13 @@ module WeightedBounds {
     requires Abs(e1 - e2) <= er
     ensures Abs(p1 - p2) <= pe
   {
-    assert p1 - p2 == (s1 - s2) + d * (e1 - e2);
-    AbsNonNegMul(d, e1 - e2, er);
-    AbsTriangle(s1 - s2, d * (e1 - e2));
+    var diff := e1 - e2;
+    var t := d * diff;
+    assert p1 - p2 == (s1 - s2) + t;
+    AbsNonNegMul(d, diff, er);
+    AbsTriangle(s1 - s2, t);
+    assert Abs(p1 - p2) == Abs((s1 - s2) + t);
+    assert Abs(p1 - p2) <= Abs(s1 - s2) + Abs(t);
   }
 
   lemma CVA_WeightedInnerBoundPrefix(
@@ -657,7 +674,25 @@ module ChebyshevAlgebra {
   lemma AbsMulLe(a: real, b: real)
     requires Abs(b) <= 1.0
     ensures Abs(a * b) <= Abs(a)
-  {}
+  {
+    if a >= 0.0 {
+      if b >= 0.0 {
+        assert 0.0 <= b <= 1.0;
+        assert 0.0 <= a * b <= a;
+      } else {
+        assert -1.0 <= b < 0.0;
+        assert -a <= a * b <= 0.0;
+      }
+    } else {
+      if b >= 0.0 {
+        assert 0.0 <= b <= 1.0;
+        assert a <= a * b <= 0.0;
+      } else {
+        assert -1.0 <= b < 0.0;
+        assert 0.0 <= a * b <= -a;
+      }
+    }
+  }
 
   // Chebyshev polynomials of the first kind T_k(x)
   ghost function ChebT(k: nat, x: real): real {
@@ -920,9 +955,13 @@ module ChebyshevAlgebra {
     requires Abs(s1 - s2) <= d_prev && Abs(tn) <= 1.0
     ensures Abs(p1 - p2) <= d_next
   {
-    assert p1 - p2 == (s1 - s2) + (cn - chn) * tn;
-    AbsMulLe(cn - chn, tn);
-    AbsTriangle(s1 - s2, (cn - chn) * tn);
+    var diff := cn - chn;
+    var t := diff * tn;
+    assert p1 - p2 == (s1 - s2) + t;
+    AbsMulLe(diff, tn);
+    AbsTriangle(s1 - s2, t);
+    assert Abs(p1 - p2) == Abs((s1 - s2) + t);
+    assert Abs(p1 - p2) <= Abs(s1 - s2) + Abs(t);
   }
 
   lemma TT_SVD_Prefix(c: seq<real>, c_hat: seq<real>, x: real, k: nat)
