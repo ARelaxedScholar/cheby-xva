@@ -37,7 +37,7 @@ Measured on CPU over `10,000` outer Monte Carlo scenarios:
 
 ## Formal Verification (Dafny 4)
 
-[`spec/invariants.dfy`](spec/invariants.dfy) formally verifies every discrete, combinatorial, and algebraic theorem and lemma from `arXiv:2507.09004` with **834 verified, 0 errors, 0 `assume`, 0 `{:axiom}`, 0 `{:verify false}`** (`dafny verify --isolate-assertions`):
+[`spec/invariants.dfy`](spec/invariants.dfy) formally verifies every discrete, combinatorial, and algebraic theorem and lemma from `arXiv:2507.09004` with **841 verified, 0 errors, 0 `assume`, 0 `{:axiom}`, 0 `{:verify false}`** (`dafny verify --isolate-assertions`):
 
 1. **Positive/Negative-Part & Collateralized Exposure Contraction:** `PositivePart1Lipschitz`, `NegativePart1Lipschitz`, `CollateralizedExposure1Lipschitz`.
 2. **Lemma 1 (Appendix C.4, Order-Statistic Contraction):** Constructive multiset-counting proof of `Lemma1_OrderStatContractionLinf` (`max_k |a_s[k] - b_s[k]| <= eps`) and adjacent-inversion majorization `Lemma1_InversionSwapL1`.

@@ -371,53 +371,22 @@ module WeightedBounds {
     ensures WeightedSumPrefix(w, x, 0) == 0.0
   { reveal WeightedSumPrefix(); }
 
-  lemma WeightedSumLinearCombine(
-    s1: real, s2: real, p1: real, p2: real,
-    w: real, x: real, y: real, sw: real, sw_next: real, eps: real
-  )
-    requires p1 == s1 + w * x && p2 == s2 + w * y && sw_next == sw + w
-    requires w >= 0.0 && eps >= 0.0
-    requires Abs(s1 - s2) <= sw * eps
-    requires Abs(x - y) <= eps
-    ensures Abs(p1 - p2) <= sw_next * eps
-  {
-    var d := x - y;
-    var t := w * d;
-    assert p1 - p2 == (s1 - s2) + t;
-    AbsNonNegMul(w, d, eps);
-    AbsTriangle(s1 - s2, t);
-    assert Abs(p1 - p2) == Abs((s1 - s2) + t);
-    assert Abs(p1 - p2) <= Abs(s1 - s2) + Abs(t);
-    assert sw_next * eps == sw * eps + w * eps;
-  }
-
-  lemma WeightedSumDiffBoundPrefix(w: seq<real>, x: seq<real>, y: seq<real>, eps: real, k: nat)
-    requires |w| == |x| == |y| && k <= |w|
-    requires eps >= 0.0
-    requires forall i :: 0 <= i < k ==> w[i] >= 0.0
-    requires forall i :: 0 <= i < k ==> Abs(x[i] - y[i]) <= eps
-    ensures Abs(WeightedSumPrefix(w, x, k) - WeightedSumPrefix(w, y, k)) <= SumPrefix(w, k) * eps
+  lemma WeightedSumConstPrefix(w: seq<real>, c_seq: seq<real>, eps: real, k: nat)
+    requires |w| == |c_seq| && k <= |w|
+    requires forall i :: 0 <= i < k ==> c_seq[i] == eps
+    ensures WeightedSumPrefix(w, c_seq, k) == SumPrefix(w, k) * eps
   {
     if k == 0 {
-      UnfoldWeightedSumZero(w, x);
-      UnfoldWeightedSumZero(w, y);
+      UnfoldWeightedSumZero(w, c_seq);
       UnfoldSumPrefixZero(w);
-      assert 0.0 * eps == 0.0;
+      assert SumPrefix(w, k) * eps == 0.0;
     } else {
-      WeightedSumDiffBoundPrefix(w, x, y, eps, k - 1);
-      UnfoldWeightedSum(w, x, k);
-      UnfoldWeightedSum(w, y, k);
+      WeightedSumConstPrefix(w, c_seq, eps, k - 1);
+      UnfoldWeightedSum(w, c_seq, k);
       UnfoldSumPrefix(w, k);
-      WeightedSumLinearCombine(
-        WeightedSumPrefix(w, x, k - 1),
-        WeightedSumPrefix(w, y, k - 1),
-        WeightedSumPrefix(w, x, k),
-        WeightedSumPrefix(w, y, k),
-        w[k - 1], x[k - 1], y[k - 1],
-        SumPrefix(w, k - 1),
-        SumPrefix(w, k),
-        eps
-      );
+      var sp := SumPrefix(w, k - 1);
+      var wk := w[k - 1];
+      assert (sp + wk) * eps == sp * eps + wk * eps;
     }
   }
 
@@ -429,7 +398,9 @@ module WeightedBounds {
     requires forall i :: 0 <= i < |x| ==> Abs(x[i] - y[i]) <= eps
     ensures Abs(WeightedSum(w, x) - WeightedSum(w, y)) <= SumReal(w) * eps
   {
-    WeightedSumDiffBoundPrefix(w, x, y, eps, |w|);
+    var errs := seq(|w|, _ => eps);
+    CVA_WeightedInnerBound(x, y, w, errs);
+    WeightedSumConstPrefix(w, errs, eps, |w|);
   }
 
   lemma NettingSetSumBoundPrefix(v_trades: seq<real>, u_trades: seq<real>, errs: seq<real>, k: nat)
@@ -671,25 +642,37 @@ module ChebyshevAlgebra {
     ensures Abs(a + b) <= Abs(a) + Abs(b)
   {}
 
+  lemma NonNegMul(x: real, y: real)
+    requires x >= 0.0 && y >= 0.0
+    ensures x * y >= 0.0
+  {}
+
   lemma AbsMulLe(a: real, b: real)
     requires Abs(b) <= 1.0
     ensures Abs(a * b) <= Abs(a)
   {
     if a >= 0.0 {
       if b >= 0.0 {
-        assert 0.0 <= b <= 1.0;
-        assert 0.0 <= a * b <= a;
+        NonNegMul(a, b);
+        NonNegMul(a, 1.0 - b);
+        assert a * (1.0 - b) == a - a * b;
       } else {
-        assert -1.0 <= b < 0.0;
-        assert -a <= a * b <= 0.0;
+        NonNegMul(a, -b);
+        NonNegMul(a, 1.0 + b);
+        assert a * (1.0 + b) == a + a * b;
+        assert a * (-b) == -(a * b);
       }
     } else {
       if b >= 0.0 {
-        assert 0.0 <= b <= 1.0;
-        assert a <= a * b <= 0.0;
+        NonNegMul(-a, b);
+        NonNegMul(-a, 1.0 - b);
+        assert (-a) * (1.0 - b) == -a + a * b;
+        assert (-a) * b == -(a * b);
       } else {
-        assert -1.0 <= b < 0.0;
-        assert 0.0 <= a * b <= -a;
+        NonNegMul(-a, -b);
+        NonNegMul(-a, 1.0 + b);
+        assert (-a) * (1.0 + b) == -a - a * b;
+        assert (-a) * (-b) == a * b;
       }
     }
   }
