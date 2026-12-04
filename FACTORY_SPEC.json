@@ -1,0 +1,8 @@
+{
+  "slug": "cheby-xva",
+  "title": "Function approximations for counterparty credit exposure calculations",
+  "arxiv_id": "2507.09004",
+  "authors": ["Domagoj Demeterfi", "Kathrin Glau", "Linus Wunderlich"],
+  "year": 2025,
+  "cpu_native": true
+}

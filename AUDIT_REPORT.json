@@ -1,0 +1,17 @@
+{
+  "slug": "cheby-xva",
+  "timestamp": "2026-12-04T18:59:01.680413+00:00",
+  "verdict": "PASS",
+  "blockers": 0,
+  "warnings": 0,
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "REFINEMENT_GAP",
+      "file": "src/lib.rs",
+      "message": "Dafny proves over idealized `real`; Rust guards/tests IEEE-754 float edge cases. State this exact trust boundary explicitly in README.md and ASSUMPTIONS.md."
+    }
+  ],
+  "refinement_boundary": "Dafny proves core invariants over exact real/int; Rust f64 IEEE-754 refinement is guarded & property-tested.",
+  "prior_art": []
+}

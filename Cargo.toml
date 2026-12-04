@@ -1,0 +1,29 @@
+[package]
+name = "cheby-xva"
+version = "0.1.0"
+edition = "2021"
+description = "Certified Chebyshev, Smolyak sparse-grid, and TT-Cross acceleration for XVA and counterparty credit exposure (EE, PFE, CES, CVA, Greeks, ISDA-SIMM MVA) with Dafny 4 formal proofs."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ARelaxedScholar/cheby-xva"
+readme = "README.md"
+keywords = ["xva", "chebyshev", "quant-finance", "cva", "smolyak"]
+categories = ["mathematics", "algorithms", "science"]
+
+[lib]
+name = "cheby_xva"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module", "abi3-py310"], optional = true }
+
+[dev-dependencies]
+criterion = "0.5"
+proptest = "1.5"
+
+[[bench]]
+name = "baseline"
+harness = false
